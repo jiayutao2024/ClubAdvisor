@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClubAdvisor — 你的社团智能选择助手</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+SC:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ==================== LOGIN PAGE ==================== -->
+<section class="page active" id="page-login">
+  <div class="login-wrapper">
+    <div class="login-left">
+      <div class="login-brand">
+        <span class="logo-icon">🎯</span>
+        <span class="logo-text-lg">ClubAdvisor</span>
+      </div>
+      <h1>别再盲选社团<br>让 AI 帮你精准匹配</h1>
+      <p>2 分钟测评 + AI 简历分析，双重匹配引擎为你推荐最适合的社团组合方案。</p>
+      <div class="login-features">
+        <div class="login-feature"><span>🧠</span> 推荐有理有据，拒绝黑箱</div>
+        <div class="login-feature"><span>📊</span> 社团组合策略，像理财一样配置</div>
+        <div class="login-feature"><span>🤝</span> 新生社团双向匹配，招新不再低效</div>
+      </div>
+    </div>
+    <div class="login-right">
+      <div class="login-card">
+        <div class="login-tabs">
+          <button class="login-tab active" onclick="switchLoginTab('student')">我是新生</button>
+          <button class="login-tab" onclick="switchLoginTab('admin')">我是社团管理者</button>
+        </div>
+        <div id="loginFormStudent" class="login-form">
+          <h3>新生登录</h3>
+          <p>登录后即可开始匹配、收藏社团、管理申请进度</p>
+          <div class="form-group">
+            <label>学号</label>
+            <input type="text" id="stuId" placeholder="请输入学号" value="2025010001">
+          </div>
+          <div class="form-group">
+            <label>密码</label>
+            <input type="password" id="stuPwd" placeholder="请输入密码" value="123456">
+          </div>
+          <button class="btn btn-primary btn-block" onclick="doLogin('student')">登录</button>
+          <div class="login-hint">演示账号已自动填入，点击登录即可体验</div>
+        </div>
+        <div id="loginFormAdmin" class="login-form" style="display:none">
+          <h3>社团管理者登录</h3>
+          <p>管理招新流程、查看申请者、发布活动</p>
+          <div class="form-group">
+            <label>管理员账号</label>
+            <input type="text" id="adminId" placeholder="请输入账号" value="admin_策略社">
+          </div>
+          <div class="form-group">
+            <label>密码</label>
+            <input type="password" id="adminPwd" placeholder="请输入密码" value="123456">
+          </div>
+          <button class="btn btn-primary btn-block" onclick="doLogin('admin')">登录</button>
+          <div class="login-hint">演示账号已自动填入，点击登录即可体验</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== NAVBAR ==================== -->
+<nav class="navbar" id="navbar" style="display:none">
+  <div class="nav-container">
+    <a href="#" class="nav-logo" onclick="navigateTo('landing')">
+      <span class="logo-icon">🎯</span>
+      <span class="logo-text">ClubAdvisor</span>
+    </a>
+    <div class="nav-links" id="navLinks">
+      <!-- Student nav -->
+      <div id="navStudent" style="display:none">
+        <a href="#" onclick="navigateTo('landing')" class="nav-link active" data-page="landing">首页</a>
+        <a href="#" onclick="navigateTo('onboarding')" class="nav-link" data-page="onboarding">开始匹配</a>
+        <a href="#" onclick="navigateTo('explore')" class="nav-link" data-page="explore">探索社团</a>
+        <a href="#" onclick="navigateTo('dashboard')" class="nav-link" data-page="dashboard">推荐结果</a>
+        <a href="#" onclick="navigateTo('myclub')" class="nav-link" data-page="myclub">我的社团</a>
+      </div>
+      <!-- Admin nav -->
+      <div id="navAdmin" style="display:none">
+        <a href="#" onclick="navigateTo('landing')" class="nav-link active" data-page="landing">首页</a>
+        <a href="#" onclick="navigateTo('admin')" class="nav-link" data-page="admin">招新总览</a>
+        <a href="#" onclick="navigateTo('admin-applicants')" class="nav-link" data-page="admin-applicants">申请管理</a>
+        <a href="#" onclick="navigateTo('admin-events')" class="nav-link" data-page="admin-events">活动日程</a>
+        <a href="#" onclick="navigateTo('admin-members')" class="nav-link" data-page="admin-members">成员管理</a>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <div class="nav-user" id="navUser" onclick="toggleUserMenu()">
+        <div class="nav-avatar" id="navAvatar">张</div>
+        <span id="navUsername">张同学</span>
+        <div class="user-dropdown" id="userDropdown">
+          <a href="#" onclick="navigateTo('myclub')">我的社团</a>
+          <a href="#" onclick="doLogout()">退出登录</a>
+        </div>
+      </div>
+      <button class="hamburger" onclick="toggleMobileMenu()">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ==================== LANDING PAGE ==================== -->
+<section class="page" id="page-landing">
+  <div class="hero">
+    <div class="hero-bg-shapes">
+      <div class="shape shape-1"></div>
+      <div class="shape shape-2"></div>
+      <div class="shape shape-3"></div>
+    </div>
+    <div class="container hero-content">
+      <div class="hero-badge">AI 驱动 · 智能匹配</div>
+      <h1 class="hero-title">别再盲选社团<br><span class="gradient-text">让 AI 帮你精准匹配</span></h1>
+      <p class="hero-subtitle">测评问卷 + AI 简历解析，双重引擎为你推荐最适合的社团组合方案——告别信息过载，高效开启校园生活。</p>
+      <div class="hero-cta">
+        <button class="btn btn-primary btn-lg" onclick="navigateTo('onboarding')">开始测评 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+        <button class="btn btn-outline btn-lg" onclick="navigateTo('explore')">浏览全部社团</button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item"><span class="stat-number">50+</span><span class="stat-label">入驻社团</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat-item"><span class="stat-number">2 分钟</span><span class="stat-label">完成测评</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat-item"><span class="stat-number">95%</span><span class="stat-label">匹配准确率</span></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-card card-1"><div class="mini-avatar">🎯</div><div><strong>找到啦！</strong><br><small>商业策略社 · 94% 匹配</small></div></div>
+      <div class="hero-card card-2"><div class="mini-avatar">📊</div><div><strong>组合已生成</strong><br><small>为你推荐 3 个社团</small></div></div>
+      <div class="hero-card card-3"><div class="mini-avatar">💡</div><div><strong>AI 建议</strong><br><small>"辩论队帮你突破表达"</small></div></div>
+    </div>
+  </div>
+  <!-- Value Props -->
+  <div class="section section-light">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">为什么选我们</span>
+        <h2>不只是社团列表，而是你的选择顾问</h2>
+      </div>
+      <div class="value-grid">
+        <div class="value-card"><div class="value-icon">🧠</div><h3>推荐有理有据</h3><p>每条推荐告诉你"为什么适合"——看得懂的匹配逻辑，不是黑箱。</p></div>
+        <div class="value-card"><div class="value-icon">📊</div><h3>社团组合策略</h3><p>像理财配置一样规划社团：主攻、探索、轻松参与，精力不踩坑。</p></div>
+        <div class="value-card"><div class="value-icon">📄</div><h3>简历 + 测评双引擎</h3><p>不只是做题——上传简历，AI 自动提取你的经历和特长，匹配更精准。</p></div>
+        <div class="value-card"><div class="value-icon">🤝</div><h3>新生社团双向匹配</h3><p>新生找到归属，社团精准触达目标人群。双向高效，招新不再低效。</p></div>
+      </div>
+    </div>
+  </div>
+  <!-- How It Works -->
+  <div class="section" id="how-it-works">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">三步搞定</span>
+        <h2>从迷茫到清晰，只需三步</h2>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card"><div class="step-number">01</div><div class="step-icon">📝</div><h3>做个小测评</h3><p>6 道题聊聊你的兴趣和偏好，也可以直接上传简历让 AI 帮你分析。</p></div>
+        <div class="step-card"><div class="step-number">02</div><div class="step-icon">🤖</div><h3>AI 帮你分析</h3><p>生成你的个人画像，从多个维度给社团打分排序。</p></div>
+        <div class="step-card"><div class="step-number">03</div><div class="step-icon">🎯</div><h3>拿到专属方案</h3><p>一份量身定制的社团组合：主攻、探索、轻参与，各就各位。</p></div>
+      </div>
+    </div>
+  </div>
+  <!-- Featured Clubs Preview -->
+  <div class="section section-light">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">精选社团</span>
+        <h2>看看校园里都有哪些好社团</h2>
+      </div>
+      <div class="featured-grid" id="featuredClubsGrid"></div>
+      <div style="text-align:center;margin-top:32px">
+        <button class="btn btn-outline" onclick="navigateTo('explore')">查看全部社团 →</button>
+      </div>
+    </div>
+  </div>
+  <!-- CTA -->
+  <div class="section cta-section">
+    <div class="container">
+      <div class="cta-card">
+        <h2>准备好了吗？找到属于你的社团</h2>
+        <p>已有 3,000+ 新生通过 ClubAdvisor 找到了最适合自己的社团组合</p>
+        <button class="btn btn-primary btn-lg" onclick="navigateTo('onboarding')">免费开始测评</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== ONBOARDING PAGE ==================== -->
+<section class="page" id="page-onboarding">
+  <div class="onboarding-container">
+    <!-- Progress (covers resume + 6 quiz steps) -->
+    <div class="ob-progress" id="obProgress">
+      <div class="ob-progress-bar" id="obProgressBar" style="width:0%"></div>
+    </div>
+    <div class="ob-steps-indicator" id="obStepsIndicator"></div>
+
+    <!-- Step 0: Resume Upload (optional, part of unified flow) -->
+    <div class="ob-step active" id="ob-step-0">
+      <div class="ob-step-content">
+        <span class="ob-step-tag">第 1 步：简历（选填）</span>
+        <h2>先上传简历，让 AI 更了解你</h2>
+        <p>上传后 AI 自动提取你的经历和特长，结合后续测评一起分析，推荐更精准。<strong>也可以跳过，直接进入测评。</strong></p>
+        <div class="resume-upload-area" id="resumeDropZone" onclick="document.getElementById('resumeFile').click()" ondragover="event.preventDefault();this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="event.preventDefault();this.classList.remove('dragover');handleResumeDrop(event)">
+          <input type="file" id="resumeFile" style="display:none" accept=".pdf,.doc,.docx" onchange="handleResumeUpload(this)">
+          <div class="upload-icon">📎</div>
+          <p><strong>点击上传或拖拽文件到这里</strong></p>
+          <small>支持 PDF、Word，最大 10MB</small>
+        </div>
+        <div class="resume-result" id="resumeResult" style="display:none">
+          <div class="resume-result-header"><span>🤖</span><strong>AI 简历解析完成</strong></div>
+          <div class="resume-tags" id="resumeTags"></div>
+          <p class="resume-summary" id="resumeSummary"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quiz Steps 1-6 -->
+
+    <div class="ob-step" id="ob-step-1">
+      <div class="ob-step-content">
+        <span class="ob-step-tag">第 1 题 / 共 6 题</span>
+        <h2>你对哪些方向感兴趣？</h2>
+        <p>可以多选，我们会据此匹配相关社团。</p>
+        <div class="ob-options-grid" id="interestOptions">
+          <button class="ob-option" data-value="business" onclick="toggleOption(this)"><span class="ob-option-icon">💼</span>商业管理</button>
+          <button class="ob-option" data-value="consulting" onclick="toggleOption(this)"><span class="ob-option-icon">📊</span>咨询策略</button>
+          <button class="ob-option" data-value="finance" onclick="toggleOption(this)"><span class="ob-option-icon">💰</span>金融投资</button>
+          <button class="ob-option" data-value="tech" onclick="toggleOption(this)"><span class="ob-option-icon">💻</span>互联网科技</button>
+          <button class="ob-option" data-value="arts" onclick="toggleOption(this)"><span class="ob-option-icon">🎨</span>艺术设计</button>
+          <button class="ob-option" data-value="sports" onclick="toggleOption(this)"><span class="ob-option-icon">⚽</span>运动健身</button>
+          <button class="ob-option" data-value="volunteering" onclick="toggleOption(this)"><span class="ob-option-icon">🤲</span>公益志愿</button>
+          <button class="ob-option" data-value="media" onclick="toggleOption(this)"><span class="ob-option-icon">📸</span>新媒体传播</button>
+          <button class="ob-option" data-value="entrepreneurship" onclick="toggleOption(this)"><span class="ob-option-icon">🚀</span>创新创业</button>
+          <button class="ob-option" data-value="culture" onclick="toggleOption(this)"><span class="ob-option-icon">🌍</span>人文社科</button>
+          <button class="ob-option" data-value="debate" onclick="toggleOption(this)"><span class="ob-option-icon">🎤</span>演讲辩论</button>
+          <button class="ob-option" data-value="product" onclick="toggleOption(this)"><span class="ob-option-icon">📱</span>产品设计</button>
+        </div>
+      </div>
+    </div>
+    <div class="ob-step" id="ob-step-2">
+      <div class="ob-step-content">
+        <span class="ob-step-tag">第 2 题 / 共 6 题</span>
+        <h2>你加入社团最想收获什么？</h2>
+        <p>选出这学期最看重的几个目标。</p>
+        <div class="ob-options-grid" id="goalOptions">
+          <button class="ob-option" data-value="friends" onclick="toggleOption(this)"><span class="ob-option-icon">👥</span>认识朋友</button>
+          <button class="ob-option" data-value="resume" onclick="toggleOption(this)"><span class="ob-option-icon">📄</span>丰富简历</button>
+          <button class="ob-option" data-value="skills" onclick="toggleOption(this)"><span class="ob-option-icon">🛠️</span>学到本事</button>
+          <button class="ob-option" data-value="competitions" onclick="toggleOption(this)"><span class="ob-option-icon">🏆</span>打比赛拿奖</button>
+          <button class="ob-option" data-value="hobbies" onclick="toggleOption(this)"><span class="ob-option-icon">🎮</span>发展兴趣</button>
+          <button class="ob-option" data-value="leadership" onclick="toggleOption(this)"><span class="ob-option-icon">👑</span>锻炼领导力</button>
+        </div>
+      </div>
+    </div>
+    <div class="ob-step" id="ob-step-3">
+      <div class="ob-step-content">
+        <span class="ob-step-tag">第 3 题 / 共 6 题</span>
+        <h2>每周能拿出多少时间？</h2>
+        <p>实事求是就好，我们只推荐你忙得过来的社团。</p>
+        <div class="ob-options-list" id="timeOptions">
+          <button class="ob-option-single" data-value="low" onclick="selectSingle(this,'timeOptions')"><div class="ob-option-single-content"><span class="ob-option-icon">⏰</span><div><strong>每周 1 – 2 小时</strong><p>偶尔参加活动，不占太多精力</p></div></div></button>
+          <button class="ob-option-single" data-value="medium" onclick="selectSingle(this,'timeOptions')"><div class="ob-option-single-content"><span class="ob-option-icon">📅</span><div><strong>每周 3 – 5 小时</strong><p>稳定参与，能承担一些任务</p></div></div></button>
+          <button class="ob-option-single" data-value="high" onclick="selectSingle(this,'timeOptions')"><div class="ob-option-single-content"><span class="ob-option-icon">🔥</span><div><strong>每周 6 小时以上</strong><p>全力投入，愿意当骨干或负责人</p></div></div></button>
+        </div>
+      </div>
+    </div>
+    <div class="ob-step" id="ob-step-4">
+      <div class="ob-step-content">
+        <span class="ob-step-tag">第 4 题 / 共 6 题</span>
+        <h2>你喜欢什么样的社团氛围？</h2>
+        <p>每个社团气质不同，选一个你待着舒服的。</p>
+        <div class="ob-options-list" id="styleOptions">
+          <button class="ob-option-single" data-value="casual" onclick="selectSingle(this,'styleOptions')"><div class="ob-option-single-content"><span class="ob-option-icon">☕</span><div><strong>轻松自在型</strong><p>没什么压力，图个开心交个朋友</p></div></div></button>
+          <button class="ob-option-single" data-value="project" onclick="selectSingle(this,'styleOptions')"><div class="ob-option-single-content"><span class="ob-option-icon">🔨</span><div><strong>干实事型</strong><p>一起做项目、出成果，有获得感</p></div></div></button>
+          <button class="ob-option-single" data-value="leadership" onclick="selectSingle(this,'styleOptions')"><div class="ob-option-single-content"><span class="ob-option-icon">👑</span><div><strong>成长进阶型</strong><p>有人带、能进阶的环境</p></div></div></button>
+          <button class="ob-option-single" data-value="competitive" onclick="selectSingle(this,'styleOptions')"><div class="ob-option-single-content"><span class="ob-option-icon">🏅</span><div><strong>拼搏竞技型</strong><p>打比赛、争名次，追求卓越</p></div></div></button>
+        </div>
+      </div>
+    </div>
+    <div class="ob-step" id="ob-step-5">
+      <div class="ob-step-content">
+        <span class="ob-step-tag">第 5 题 / 共 6 题</span>
+        <h2>在团队里，你更擅长什么？</h2>
+        <p>据此推荐你在社团里最合适的角色。</p>
+        <div class="ob-options-grid" id="workOptions">
+          <button class="ob-option" data-value="speaking" onclick="toggleOption(this)"><span class="ob-option-icon">🎤</span>上台展示</button>
+          <button class="ob-option" data-value="execution" onclick="toggleOption(this)"><span class="ob-option-icon">⚙️</span>闷头干活</button>
+          <button class="ob-option" data-value="creative" onclick="toggleOption(this)"><span class="ob-option-icon">🎨</span>搞创意</button>
+          <button class="ob-option" data-value="coordination" onclick="toggleOption(this)"><span class="ob-option-icon">📋</span>统筹安排</button>
+        </div>
+      </div>
+    </div>
+    <div class="ob-step" id="ob-step-6">
+      <div class="ob-step-content">
+        <span class="ob-step-tag">第 6 题 / 共 6 题</span>
+        <h2>你能接受多高的入社门槛？</h2>
+        <p>有些社团来者不拒，有些要过五关斩六将。</p>
+        <div class="ob-options-list" id="difficultyOptions">
+          <button class="ob-option-single" data-value="low" onclick="selectSingle(this,'difficultyOptions')"><div class="ob-option-single-content"><span class="ob-option-icon">🟢</span><div><strong>来了就能加</strong><p>不设门槛，欢迎所有人</p></div></div></button>
+          <button class="ob-option-single" data-value="medium" onclick="selectSingle(this,'difficultyOptions')"><div class="ob-option-single-content"><span class="ob-option-icon">🟡</span><div><strong>简单聊聊</strong><p>填个表或面个试，不算难</p></div></div></button>
+          <button class="ob-option-single" data-value="high" onclick="selectSingle(this,'difficultyOptions')"><div class="ob-option-single-content"><span class="ob-option-icon">🔴</span><div><strong>层层选拔</strong><p>竞争激烈，优中选优</p></div></div></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Profile Result -->
+    <div class="ob-step" id="ob-step-result">
+      <div class="ob-step-content ob-result-content">
+        <div class="ob-result-icon">✨</div>
+        <span class="ob-step-tag">画像生成完毕</span>
+        <h2>这就是你</h2>
+        <p class="profile-summary" id="profileSummary"></p>
+        <div class="profile-tags" id="profileTags"></div>
+        <button class="btn btn-primary btn-lg" onclick="generateMatches();navigateTo('dashboard')">查看推荐结果 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+      </div>
+    </div>
+
+    <!-- Nav -->
+    <div class="ob-nav" id="obNav">
+      <button class="btn btn-ghost" id="obPrevBtn" onclick="prevStep()" style="visibility:hidden">← 上一步</button>
+      <button class="btn btn-primary" id="obNextBtn" onclick="nextStep()">下一步 →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== EXPLORE PAGE ==================== -->
+<section class="page" id="page-explore">
+  <div class="container" style="padding-top:32px;padding-bottom:80px">
+    <div class="dash-header">
+      <div>
+        <h1>探索全部社团</h1>
+        <p class="dash-subtitle">浏览、筛选、发现适合你的社团</p>
+      </div>
+    </div>
+    <!-- Filters -->
+    <div class="explore-filters">
+      <button class="filter-btn active" onclick="filterClubs('all',this)">全部</button>
+      <button class="filter-btn" onclick="filterClubs('business',this)">商业</button>
+      <button class="filter-btn" onclick="filterClubs('tech',this)">互联网</button>
+      <button class="filter-btn" onclick="filterClubs('arts',this)">艺术</button>
+      <button class="filter-btn" onclick="filterClubs('sports',this)">运动</button>
+      <button class="filter-btn" onclick="filterClubs('media',this)">传媒</button>
+      <button class="filter-btn" onclick="filterClubs('volunteering',this)">公益</button>
+      <button class="filter-btn" onclick="filterClubs('academic',this)">学术</button>
+    </div>
+    <!-- Club Grid -->
+    <div class="explore-grid" id="exploreGrid"></div>
+    <!-- Upcoming Events -->
+    <div style="margin-top:60px">
+      <h2 style="margin-bottom:24px">近期招新活动</h2>
+      <div class="events-timeline" id="exploreEvents"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== DASHBOARD PAGE ==================== -->
+<section class="page" id="page-dashboard">
+  <div class="container dashboard-container">
+    <div class="dash-header">
+      <div>
+        <h1>AI 为你挑好了</h1>
+        <p class="dash-subtitle" id="dashProfileSummary">请先完成测评，解锁匹配结果。</p>
+      </div>
+      <button class="btn btn-outline" onclick="navigateTo('onboarding')">重新测评</button>
+    </div>
+    <!-- Portfolio -->
+    <div class="portfolio-section" id="portfolioSection">
+      <div class="portfolio-header">
+        <div>
+          <span class="section-tag">AI 组合方案</span>
+          <h2>你的社团配置建议</h2>
+          <p>为你的大一上学期量身搭配，精力花在刀刃上</p>
+        </div>
+      </div>
+      <div class="portfolio-grid" id="portfolioGrid"></div>
+      <div class="portfolio-warning" id="portfolioWarning" style="display:none">
+        <span class="warning-icon">⚠️</span>
+        <span id="warningText"></span>
+      </div>
+    </div>
+    <!-- Top Matches -->
+    <div class="matches-section">
+      <h2>最匹配的社团</h2>
+      <div class="matches-grid" id="matchesGrid"></div>
+    </div>
+    <!-- AI Chat -->
+    <div class="chat-section" id="chatSection">
+      <div class="chat-header" onclick="toggleChat()">
+        <div class="chat-header-left"><span class="chat-avatar">🤖</span><div><strong>AI 选社顾问</strong><small>有什么纠结的尽管问</small></div></div>
+        <span class="chat-toggle" id="chatToggle">▲</span>
+      </div>
+      <div class="chat-body" id="chatBody">
+        <div class="chat-messages" id="chatMessages">
+          <div class="chat-msg bot"><span class="chat-msg-avatar">🤖</span><div class="chat-msg-content">嗨！我是你的 AI 选社顾问。随便跟我聊，比如"有没有对简历有帮助但不太卷的社团""我社恐但想锻炼一下""想搞金融方向的"——我来帮你选。</div></div>
+        </div>
+        <div class="chat-input-area">
+          <input type="text" id="chatInput" placeholder="跟我聊聊你的想法..." onkeypress="if(event.key==='Enter')sendChat()">
+          <button class="btn btn-primary btn-sm" onclick="sendChat()">发送</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== MY CLUB PAGE (Student) ==================== -->
+<section class="page" id="page-myclub">
+  <div class="container" style="padding-top:32px;padding-bottom:80px">
+    <div class="dash-header">
+      <div>
+        <h1>我的社团</h1>
+        <p class="dash-subtitle">管理你的申请、已加入的社团和参加的活动</p>
+      </div>
+    </div>
+    <!-- Tab Switcher -->
+    <div class="myclub-tabs">
+      <button class="myclub-tab active" onclick="switchMyClubTab('applications',this)">申请进度</button>
+      <button class="myclub-tab" onclick="switchMyClubTab('joined',this)">已加入</button>
+      <button class="myclub-tab" onclick="switchMyClubTab('schedule',this)">活动日历</button>
+      <button class="myclub-tab" onclick="switchMyClubTab('saved',this)">收藏夹</button>
+    </div>
+    <!-- Applications Tab -->
+    <div class="myclub-panel active" id="panel-applications">
+      <div class="tracker-stats">
+        <div class="tracker-stat-card"><div class="tracker-stat-number" id="savedCount">0</div><div class="tracker-stat-label">已收藏</div></div>
+        <div class="tracker-stat-card"><div class="tracker-stat-number" id="appliedCount">0</div><div class="tracker-stat-label">已报名</div></div>
+        <div class="tracker-stat-card"><div class="tracker-stat-number" id="interviewCount">0</div><div class="tracker-stat-label">待面试</div></div>
+        <div class="tracker-stat-card"><div class="tracker-stat-number" id="acceptedCount">0</div><div class="tracker-stat-label">已通过</div></div>
+      </div>
+      <div class="application-pipeline" id="applicationPipeline"></div>
+    </div>
+    <!-- Joined Tab -->
+    <div class="myclub-panel" id="panel-joined">
+      <div class="joined-grid" id="joinedGrid"></div>
+    </div>
+    <!-- Schedule Tab -->
+    <div class="myclub-panel" id="panel-schedule">
+      <div class="schedule-view" id="scheduleView"></div>
+    </div>
+    <!-- Saved Tab -->
+    <div class="myclub-panel" id="panel-saved">
+      <div class="saved-grid" id="savedGrid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== ADMIN: OVERVIEW ==================== -->
+<section class="page" id="page-admin">
+  <div class="container" style="padding-top:32px;padding-bottom:80px">
+    <div class="dash-header">
+      <div>
+        <h1>招新总览</h1>
+        <p class="dash-subtitle">商业策略社 · 2025 秋季招新</p>
+      </div>
+      <div class="admin-actions"><button class="btn btn-outline">导出数据</button><button class="btn btn-primary" onclick="navigateTo('admin-events')">发布活动</button></div>
+    </div>
+    <div class="admin-stats">
+      <div class="admin-stat-card"><div class="admin-stat-icon">👥</div><div class="admin-stat-number">247</div><div class="admin-stat-label">报名人数</div><div class="admin-stat-change positive">同比 +32%</div></div>
+      <div class="admin-stat-card"><div class="admin-stat-icon">🤖</div><div class="admin-stat-number">68</div><div class="admin-stat-label">AI 优质推荐</div><div class="admin-stat-change positive">匹配质量高</div></div>
+      <div class="admin-stat-card"><div class="admin-stat-icon">✅</div><div class="admin-stat-number">42</div><div class="admin-stat-label">已约面试</div><div class="admin-stat-change">转化率 17%</div></div>
+      <div class="admin-stat-card"><div class="admin-stat-icon">🎯</div><div class="admin-stat-number">89%</div><div class="admin-stat-label">成员留存率</div><div class="admin-stat-change positive">AI 匹配后 +12%</div></div>
+    </div>
+    <div class="admin-grid">
+      <div class="admin-card"><h3>招新转化漏斗</h3><div class="funnel"><div class="funnel-bar" style="--width:100%"><span>浏览主页</span><span>1,240</span></div><div class="funnel-bar" style="--width:62%"><span>收藏关注</span><span>769</span></div><div class="funnel-bar" style="--width:20%"><span>提交报名</span><span>247</span></div><div class="funnel-bar" style="--width:8.4%"><span>进入面试</span><span>104</span></div><div class="funnel-bar" style="--width:3.4%"><span>最终录取</span><span>42</span></div></div></div>
+      <div class="admin-card"><h3>报名者兴趣画像</h3><div class="tag-cloud"><span class="cloud-tag" style="--size:1.4">商业</span><span class="cloud-tag" style="--size:1.3">咨询</span><span class="cloud-tag" style="--size:1.1">金融</span><span class="cloud-tag" style="--size:1.0">战略</span><span class="cloud-tag" style="--size:0.9">管理</span><span class="cloud-tag" style="--size:0.85">互联网</span><span class="cloud-tag" style="--size:0.8">创业</span><span class="cloud-tag" style="--size:0.75">市场</span><span class="cloud-tag" style="--size:0.7">数据</span><span class="cloud-tag" style="--size:0.65">产品</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== ADMIN: APPLICANTS ==================== -->
+<section class="page" id="page-admin-applicants">
+  <div class="container" style="padding-top:32px;padding-bottom:80px">
+    <div class="dash-header">
+      <div><h1>申请管理</h1><p class="dash-subtitle">查看、筛选、管理所有申请者</p></div>
+    </div>
+    <div class="applicant-filters">
+      <button class="filter-btn active" onclick="filterApplicants('all',this)">全部 <span class="filter-count">247</span></button>
+      <button class="filter-btn" onclick="filterApplicants('new',this)">新报名 <span class="filter-count">89</span></button>
+      <button class="filter-btn" onclick="filterApplicants('review',this)">筛选中 <span class="filter-count">62</span></button>
+      <button class="filter-btn" onclick="filterApplicants('interview',this)">待面试 <span class="filter-count">54</span></button>
+      <button class="filter-btn" onclick="filterApplicants('accepted',this)">已录取 <span class="filter-count">42</span></button>
+    </div>
+    <div class="applicant-list" id="applicantList"></div>
+  </div>
+</section>
+
+<!-- ==================== ADMIN: EVENTS ==================== -->
+<section class="page" id="page-admin-events">
+  <div class="container" style="padding-top:32px;padding-bottom:80px">
+    <div class="dash-header">
+      <div><h1>活动日程</h1><p class="dash-subtitle">管理招新活动、宣讲会、面试安排</p></div>
+      <button class="btn btn-primary" onclick="showNewEventForm()">+ 发布新活动</button>
+    </div>
+    <div class="admin-events-list" id="adminEventsList"></div>
+    <!-- New Event Form -->
+    <div class="new-event-form" id="newEventForm" style="display:none">
+      <h3>发布新活动</h3>
+      <div class="form-row">
+        <div class="form-group"><label>活动名称</label><input type="text" id="eventName" placeholder="如：第二场宣讲会"></div>
+        <div class="form-group"><label>活动类型</label><select id="eventType"><option>宣讲会</option><option>工作坊</option><option>面试</option><option>体验活动</option><option>比赛</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>日期</label><input type="date" id="eventDate"></div>
+        <div class="form-group"><label>时间</label><input type="text" id="eventTime" placeholder="如：19:00-21:00"></div>
+      </div>
+      <div class="form-group"><label>地点</label><input type="text" id="eventLocation" placeholder="如：商学院 201"></div>
+      <div class="form-group"><label>说明</label><textarea id="eventDesc" rows="3" placeholder="活动简介..."></textarea></div>
+      <div style="display:flex;gap:12px;margin-top:16px">
+        <button class="btn btn-primary" onclick="addNewEvent()">发布</button>
+        <button class="btn btn-ghost" onclick="hideNewEventForm()">取消</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== ADMIN: MEMBERS ==================== -->
+<section class="page" id="page-admin-members">
+  <div class="container" style="padding-top:32px;padding-bottom:80px">
+    <div class="dash-header">
+      <div><h1>成员管理</h1><p class="dash-subtitle">当前成员 42 人 · 管理社团成员信息</p></div>
+    </div>
+    <div class="members-grid" id="membersGrid"></div>
+  </div>
+</section>
+
+<!-- ==================== CLUB DETAIL MODAL ==================== -->
+<div class="modal-overlay" id="clubDetailModal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="clubDetailContent"></div>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer class="footer" id="appFooter" style="display:none">
+  <div class="container footer-content">
+    <div class="footer-left"><span class="logo-icon">🎯</span><span class="logo-text">ClubAdvisor</span><p>AI 驱动的高校社团智能匹配平台</p></div>
+    <div class="footer-right"><p>&copy; 2025 ClubAdvisor · 让每个新生都能找到对的社团</p></div>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
